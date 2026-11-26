@@ -8,4 +8,4 @@ class Settings(BaseSettings):
 settings = Settings()
 
 DATABASE_URL = settings.DATABASE_URL
-CORS_ORIGINS = list[str] = settings.CORS_ORIGINS.split(", ")
+CORS_ORIGINS: list[str] = settings.CORS_ORIGINS.split(",")
