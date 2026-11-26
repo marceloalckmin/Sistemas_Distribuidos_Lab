@@ -5,17 +5,17 @@ Revises:
 Create Date: 2026-11-26 13:44:47.702940
 
 """
-from typing import Sequence, Union
+from collections.abc import Sequence
 
-from alembic import op
 import sqlalchemy as sa
 
+from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = '612e391dcee2'
-down_revision: Union[str, Sequence[str], None] = None
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | Sequence[str] | None = None
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 SEED_ALBUMS = [
     {"title": "Led Zeppelin IV", "artist": "Led Zeppelin", "release_year": 1971, "genre": "Rock"},
@@ -67,7 +67,6 @@ def upgrade() -> None:
         sa.UniqueConstraint("playlist_id", "album_id"),
         sa.UniqueConstraint("playlist_id", "position"),
     )
-    pass
 
 
 def downgrade() -> None:
@@ -75,4 +74,3 @@ def downgrade() -> None:
     op.drop_table("playlist_items")
     op.drop_table("playlists")
     op.drop_table("albums")
-    pass

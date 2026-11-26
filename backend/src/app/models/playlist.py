@@ -1,11 +1,10 @@
+from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, ForeignKey, String
+from sqlalchemy import DateTime, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
-
-from datetime import datetime
 
 if TYPE_CHECKING:
     from app.models.playlist_item import PlaylistItem

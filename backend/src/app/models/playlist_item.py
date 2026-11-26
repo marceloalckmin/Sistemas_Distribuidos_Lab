@@ -6,8 +6,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database.base import Base
 
 if TYPE_CHECKING:
-    from app.models.playlist import Playlist
     from app.models.album import Album
+    from app.models.playlist import Playlist
 
 class PlaylistItem(Base):
     __tablename__ = "playlist_items"
