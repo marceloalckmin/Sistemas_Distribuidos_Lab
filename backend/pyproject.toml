@@ -4,7 +4,6 @@ version = "0.1.0"
 description = ""
 authors = ["marceloalckmin <marcelo.alckmin22@gmail.com>"]
 packages = [{ include = "app", from = "src" }]
-readme = "README.md"
 
 [tool.poetry.dependencies]
 python = ">=3.12"
