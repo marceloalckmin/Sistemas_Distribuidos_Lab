@@ -11,7 +11,7 @@ services:
       api:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5173/"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/').then(r => process.exit(0)).catch(() => process.exit(1))"]
       interval: 5s
       timeout: 5s
       retries: 10
