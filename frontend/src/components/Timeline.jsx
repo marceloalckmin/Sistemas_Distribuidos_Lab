@@ -45,7 +45,9 @@ export default function Timeline({
     >
       <div
         className="min-w-[800px] px-10"
-        style={zoomed ? { minWidth: `${axisMinWidth(start, end)}px` } : undefined}
+        style={
+          zoomed ? { minWidth: `${axisMinWidth(start, end)}px` } : undefined
+        }
       >
         <div className="relative h-80">
           {groups.map(([a, b]) => {
