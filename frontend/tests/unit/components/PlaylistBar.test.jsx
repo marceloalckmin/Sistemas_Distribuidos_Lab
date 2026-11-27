@@ -24,13 +24,11 @@ test("changing the selection calls onSelect", async () => {
   expect(onSelect).toHaveBeenCalledWith(2);
 });
 
-test("typing a name and clicking Criar calls onCreate", async () => {
-  const onCreate = vi.fn();
-  render(<PlaylistBar playlists={[]} onCreate={onCreate} />);
-  await userEvent.type(
-    screen.getByPlaceholderText("Nova playlist"),
-    "Favoritas",
+test("the Nova playlist button opens the create modal", async () => {
+  const onOpenCreate = vi.fn();
+  render(<PlaylistBar playlists={[]} onOpenCreate={onOpenCreate} />);
+  await userEvent.click(
+    screen.getByRole("button", { name: "+ Nova playlist" }),
   );
-  await userEvent.click(screen.getByRole("button", { name: "Criar" }));
-  expect(onCreate).toHaveBeenCalledWith("Favoritas");
+  expect(onOpenCreate).toHaveBeenCalledTimes(1);
 });

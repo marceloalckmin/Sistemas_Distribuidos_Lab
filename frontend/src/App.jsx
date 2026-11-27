@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import AlbumModal from "./components/AlbumModal";
 import PlaylistBar from "./components/PlaylistBar";
+import PlaylistModal from "./components/PlaylistModal";
 import Timeline from "./components/Timeline";
 import TrackList from "./components/TrackList";
 import {
@@ -30,6 +31,7 @@ export default function App() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showPlaylistModal, setShowPlaylistModal] = useState(false);
 
   const refreshItems = async (id) => {
     const playlist = await getPlaylist(id);
@@ -54,9 +56,10 @@ export default function App() {
     if (id) await refreshItems(id).catch((e) => setMessage(e.message));
   };
 
-  const handleCreatePlaylist = async (name) => {
+  const handleCreatePlaylist = async (data) => {
     try {
-      const created = await createPlaylist({ name });
+      const created = await createPlaylist(data); // { name } ou { name, description }
+      setShowPlaylistModal(false);
       setPlaylists(await listPlaylists());
       await handleSelect(created.id);
     } catch (e) {
@@ -148,56 +151,78 @@ export default function App() {
   };
 
   return (
-    <main className="mx-auto max-w-5xl p-6">
-      <h1 className="mb-4 text-2xl font-bold">TimelineLP</h1>
+    <main className="min-h-screen bg-gray-50 px-4 py-6">
+      <div className="mx-auto max-w-5xl">
+        <h1 className="text-2xl font-bold">TimelineLP</h1>
+        <p className="mb-6 text-sm text-gray-500">
+          Monte playlists a partir de álbuns ao longo da história da música
+        </p>
 
-      {loading && <p className="py-8 text-center text-gray-500">Carregando…</p>}
-      {error && <p className="py-2 text-sm text-red-500">{error}</p>}
+        {loading && (
+          <p className="py-8 text-center text-gray-500">Carregando…</p>
+        )}
+        {error && <p className="py-2 text-sm text-red-500">{error}</p>}
 
-      {!loading && !error && (
-        <>
-          <PlaylistBar
-            playlists={playlists}
-            selectedId={selectedId}
-            onSelect={handleSelect}
-            onCreate={handleCreatePlaylist}
-            onRename={handleRename}
-            onDelete={handleDeletePlaylist}
-          />
-          {message && (
-            <p role="alert" className="mt-2 text-sm text-amber-600">
-              {message}
-            </p>
-          )}
-          <div className="mt-4">
-            <Timeline
-              albums={albums}
-              onAlbumClick={handleAddToPlaylist}
-              onAlbumEdit={(a) => setModalAlbum(a)}
-            />
-          </div>
-          {selected && (
-            <section className="mt-6">
-              <h2 className="mb-2 text-lg font-semibold">{selected.name}</h2>
-              <TrackList
-                items={items}
-                onMoveUp={(i) => handleMove(i, -1)}
-                onMoveDown={(i) => handleMove(i, 1)}
-                onRemove={handleRemove}
+        {!loading && !error && (
+          <>
+            <section className="mb-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+              <PlaylistBar
+                playlists={playlists}
+                selectedId={selectedId}
+                onSelect={handleSelect}
+                onOpenCreate={() => setShowPlaylistModal(true)}
+                onRename={handleRename}
+                onDelete={handleDeletePlaylist}
               />
+              {message && (
+                <p role="alert" className="mt-2 text-sm text-amber-600">
+                  {message}
+                </p>
+              )}
             </section>
-          )}
-        </>
-      )}
 
-      {modalAlbum !== undefined && (
-        <AlbumModal
-          album={modalAlbum}
-          onSave={handleSaveAlbum}
-          onDelete={handleDeleteAlbum}
-          onClose={() => setModalAlbum(undefined)}
-        />
-      )}
+            <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+              <Timeline
+                albums={albums}
+                onAlbumClick={handleAddToPlaylist}
+                onAlbumEdit={(a) => setModalAlbum(a)}
+              />
+              {selected && (
+                <div className="mt-4">
+                  <h2 className="text-lg font-semibold">{selected.name}</h2>
+                  {selected.description && (
+                    <p className="mb-2 text-sm text-gray-500">
+                      {selected.description}
+                    </p>
+                  )}
+                  <TrackList
+                    items={items}
+                    onMoveUp={(i) => handleMove(i, -1)}
+                    onMoveDown={(i) => handleMove(i, 1)}
+                    onRemove={handleRemove}
+                  />
+                </div>
+              )}
+            </section>
+          </>
+        )}
+
+        {modalAlbum !== undefined && (
+          <AlbumModal
+            album={modalAlbum}
+            onSave={handleSaveAlbum}
+            onDelete={handleDeleteAlbum}
+            onClose={() => setModalAlbum(undefined)}
+          />
+        )}
+
+        {showPlaylistModal && (
+          <PlaylistModal
+            onSave={handleCreatePlaylist}
+            onClose={() => setShowPlaylistModal(false)}
+          />
+        )}
+      </div>
     </main>
   );
 }

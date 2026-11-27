@@ -1,21 +1,11 @@
-import { useState } from "react";
-
 export default function PlaylistBar({
   playlists,
   selectedId,
   onSelect,
-  onCreate,
+  onOpenCreate,
   onRename,
   onDelete,
 }) {
-  const [newName, setNewName] = useState("");
-
-  const handleCreate = async () => {
-    if (!newName.trim()) return;
-    await onCreate?.(newName.trim());
-    setNewName("");
-  };
-
   return (
     <div className="flex flex-wrap items-center gap-2">
       <select
@@ -31,19 +21,12 @@ export default function PlaylistBar({
           </option>
         ))}
       </select>
-      <input
-        value={newName}
-        onChange={(e) => setNewName(e.target.value)}
-        onKeyDown={(e) => e.key === "Enter" && handleCreate()}
-        placeholder="Nova playlist"
-        className="rounded border border-gray-300 px-2 py-1 text-sm"
-      />
       <button
         type="button"
-        onClick={handleCreate}
+        onClick={() => onOpenCreate?.()}
         className="rounded bg-indigo-600 px-3 py-1 text-sm font-medium text-white hover:bg-indigo-700"
       >
-        Criar
+        + Nova playlist
       </button>
       {selectedId && (
         <>
