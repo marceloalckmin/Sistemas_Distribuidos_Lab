@@ -1,6 +1,8 @@
 import {
   assignLanes,
+  axisMinWidth,
   closeGroups,
+  isZoomedSpan,
   tickStep,
 } from "../../../src/utils/timeline";
 
@@ -46,4 +48,15 @@ test("assignLanes is order-independent", () => {
   const b = assignLanes([album(2, 1972), album(1, 1971)], 1970, 1980);
   expect(a.get(1)).toBe(b.get(1));
   expect(a.get(2)).toBe(b.get(2));
+});
+
+test("isZoomedSpan is true only above the year threshold", () => {
+  expect(isZoomedSpan(1930, 2020)).toBe(true);
+  expect(isZoomedSpan(1970, 2020)).toBe(false);
+});
+
+test("axisMinWidth scales with decades", () => {
+  // 9 décadas × 120px + 80px de padding
+  expect(axisMinWidth(1930, 2020)).toBe(1160);
+  expect(axisMinWidth(1970, 1980)).toBe(200); // 1 década, abaixo do mínimo visual
 });

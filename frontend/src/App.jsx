@@ -206,7 +206,7 @@ export default function App() {
       </aside>
 
       {/* Área principal: a linha do tempo é a protagonista */}
-      <div className="flex-1 p-6">
+      <div className="min-w-0 flex-1 p-6">
         {loading && (
           <p className="py-8 text-center text-gray-500">Carregando…</p>
         )}

@@ -34,6 +34,18 @@ export function closeGroups(albums, threshold = 3) {
 
 const CARD_MIN_GAP_PCT = 18;
 
+export const ZOOM_SPAN_YEARS = 60;
+export const PX_PER_DECADE = 120;
+
+export function isZoomedSpan(start, end, threshold = ZOOM_SPAN_YEARS) {
+  return end - start > threshold;
+}
+
+export function axisMinWidth(start, end, pxPerDecade = PX_PER_DECADE) {
+  const decades = (end - start) / 10;
+  return Math.ceil(decades * pxPerDecade) + 80; // + padding horizontal
+}
+
 export function assignLanes(albums, start, end, minGapPct = CARD_MIN_GAP_PCT) {
   const sorted = [...albums].sort(
     (a, b) => a.release_year - b.release_year || a.id - b.id,

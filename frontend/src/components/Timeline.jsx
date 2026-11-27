@@ -1,8 +1,10 @@
 import {
   assignLanes,
+  axisMinWidth,
   axisRange,
   closeGroups,
   decadeTicks,
+  isZoomedSpan,
   positionPct,
   tickStep,
 } from "../utils/timeline";
@@ -24,6 +26,9 @@ export default function Timeline({
   const ticks = decadeTicks(start, end, tickStep(start, end));
   const lanes = assignLanes(albums, start, end);
 
+  // vão muito largo: escala fixa por década, rolagem lateral
+  const zoomed = isZoomedSpan(start, end);
+
   // álbuns muito próximos em idade ganham uma argola laranja na linha
   const groups = closeGroups(albums);
   const closeIds = new Set(groups.flat().map((album) => album.id));
@@ -38,7 +43,10 @@ export default function Timeline({
       aria-label="Linha do tempo de álbuns"
       className="overflow-x-auto pb-8"
     >
-      <div className="min-w-[800px] px-10">
+      <div
+        className="min-w-[800px] px-10"
+        style={zoomed ? { minWidth: `${axisMinWidth(start, end)}px` } : undefined}
+      >
         <div className="relative h-80">
           {groups.map(([a, b]) => {
             const left = positionPct(a.release_year, start, end);
