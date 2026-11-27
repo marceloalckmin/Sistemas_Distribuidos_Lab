@@ -18,10 +18,10 @@ test:
 	$(PYTEST) -v
 
 lint:
-	$(RUFF) check .
+	cd $(BACKEND_DIR) && poetry run ruff check .
 
 format:
-	$(RUFF) format .
+	cd $(BACKEND_DIR) && poetry run ruff format .
 
 run:
 	$(POETRY) run uvicorn --app-dir $(BACKEND_DIR)/src app.main:app --reload
