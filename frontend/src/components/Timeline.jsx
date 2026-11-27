@@ -1,4 +1,10 @@
-import { axisRange, decadeTicks, positionPct } from "../utils/timeline";
+import {
+  axisRange,
+  closeGroups,
+  decadeTicks,
+  positionPct,
+  tickStep,
+} from "../utils/timeline";
 
 export default function Timeline({
   albums,
@@ -14,7 +20,11 @@ export default function Timeline({
 
   const years = albums.map((album) => album.release_year);
   const { start, end } = axisRange(Math.min(...years), Math.max(...years));
-  const ticks = decadeTicks(start, end);
+  const ticks = decadeTicks(start, end, tickStep(start, end));
+
+  // álbuns muito próximos em idade ganham um destaque visual de proximidade
+  const groups = closeGroups(albums);
+  const closeIds = new Set(groups.flat().map((album) => album.id));
 
   return (
     <section
@@ -23,6 +33,20 @@ export default function Timeline({
     >
       <div className="min-w-[800px] px-10">
         <div className="relative h-44">
+          {groups.map(([a, b]) => {
+            const left = positionPct(a.release_year, start, end);
+            return (
+              <div
+                key={`proximity-${a.id}-${b.id}`}
+                style={{
+                  left: `${left}%`,
+                  width: `${positionPct(b.release_year, start, end) - left}%`,
+                }}
+                className="absolute bottom-0 h-1 bg-accent"
+                aria-hidden="true"
+              />
+            );
+          })}
           {albums.map((album, index) => (
             /* biome-ignore lint/a11y/useSemanticElements: the card contains a nested "Editar" button, and <button> cannot contain <button> */
             <div
@@ -37,9 +61,9 @@ export default function Timeline({
               style={{
                 left: `${positionPct(album.release_year, start, end)}%`,
               }}
-              className={`absolute w-32 -translate-x-1/2 cursor-pointer rounded border-2 border-ink bg-cream p-2 text-left text-xs shadow-hard transition hover:-translate-y-1 hover:shadow-hard-lg ${
-                index % 2 === 0 ? "top-8" : "top-24"
-              }`}
+              className={`absolute w-32 -translate-x-1/2 cursor-pointer rounded border-2 bg-cream p-2 text-left text-xs shadow-hard transition hover:-translate-y-1 hover:shadow-hard-lg ${
+                closeIds.has(album.id) ? "border-accent" : "border-ink"
+              } ${index % 2 === 0 ? "top-8" : "top-24"}`}
             >
               <span className="block truncate font-display text-[13px] font-bold">
                 {album.title}

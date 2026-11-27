@@ -33,6 +33,7 @@ export default function App() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
   const [showAlbumsDrawer, setShowAlbumsDrawer] = useState(false);
   const [drawerKey, setDrawerKey] = useState(0);
@@ -166,20 +167,42 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen bg-paper">
-      {/* Barra lateral: título + playlists */}
-      <aside className="w-64 shrink-0 border-r-2 border-ink bg-cream p-4">
-        <h1 className="font-display text-2xl font-bold tracking-tight">
-          TimelineLP<span className="text-accent">.</span>
-        </h1>
-        <p className="mb-4 text-xs italic text-ink/60">
-          playlists como linhas do tempo
-        </p>
-        <PlaylistSidebar
-          playlists={playlists}
-          selectedId={selectedId}
-          onSelect={handleSelect}
-          onOpenCreate={() => setShowPlaylistModal(true)}
-        />
+      {/* Barra lateral recolhível: título + playlists */}
+      <aside
+        className={`shrink-0 border-r-2 border-ink bg-cream p-4 transition-all duration-200 ${
+          sidebarOpen ? "w-60" : "w-14"
+        }`}
+      >
+        <div
+          className={`mb-4 flex items-center ${sidebarOpen ? "justify-between" : "justify-center"}`}
+        >
+          {sidebarOpen && (
+            <h1 className="font-display text-xl font-bold tracking-tight">
+              TimelineLP<span className="text-accent">.</span>
+            </h1>
+          )}
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            aria-label={sidebarOpen ? "Recolher menu" : "Expandir menu"}
+            className="rounded border-2 border-ink px-1.5 py-0.5 text-xs hover:bg-paper"
+          >
+            {sidebarOpen ? "«" : "»"}
+          </button>
+        </div>
+        {sidebarOpen && (
+          <>
+            <p className="mb-4 text-xs italic text-ink/60">
+              playlists como linhas do tempo
+            </p>
+            <PlaylistSidebar
+              playlists={playlists}
+              selectedId={selectedId}
+              onSelect={handleSelect}
+              onOpenCreate={() => setShowPlaylistModal(true)}
+            />
+          </>
+        )}
       </aside>
 
       {/* Área principal: a linha do tempo é a protagonista */}
@@ -236,7 +259,7 @@ export default function App() {
               </p>
             )}
 
-            <section className="rounded-lg border-2 border-ink bg-cream p-4 shadow-hard">
+            <section className="mb-2 mt-6">
               <Timeline
                 albums={items.map((item) => item.album)}
                 onAlbumClick={(album) => setModalAlbum(album)}

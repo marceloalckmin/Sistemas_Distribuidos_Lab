@@ -1,24 +1,24 @@
-import {
-  axisRange,
-  decadeTicks,
-  positionPct,
-} from "../../../src/utils/timeline";
+import { closeGroups, tickStep } from "../../../src/utils/timeline";
 
-test("axisRange snaps to full decades around the albums", () => {
-  expect(axisRange(1959, 2013)).toEqual({ start: 1950, end: 2020 });
+const album = (id, release_year) => ({ id, release_year });
+
+test("tickStep uses 5-year ticks for short ranges", () => {
+  expect(tickStep(1970, 2000)).toBe(5);
 });
 
-test("axisRange is safe when min equals max", () => {
-  const { start, end } = axisRange(1971, 1971);
-  expect(end).toBeGreaterThan(start);
+test("tickStep uses 10-year ticks for long ranges", () => {
+  expect(tickStep(1930, 2020)).toBe(10);
 });
 
-test("decadeTicks steps by 10 inclusive", () => {
-  expect(decadeTicks(1950, 1990)).toEqual([1950, 1960, 1970, 1980, 1990]);
+test("closeGroups pairs albums within the age threshold", () => {
+  const albums = [album(1, 1971), album(2, 1972), album(3, 1997)];
+  const groups = closeGroups(albums);
+  expect(groups).toHaveLength(1);
+  expect(groups[0][0].id).toBe(1);
+  expect(groups[0][1].id).toBe(2);
 });
 
-test("positionPct maps start to 0 and end to 100", () => {
-  expect(positionPct(1950, 1950, 2020)).toBe(0);
-  expect(positionPct(2020, 1950, 2020)).toBe(100);
-  expect(positionPct(1985, 1950, 2020)).toBe(50);
+test("closeGroups ignores albums far apart regardless of order", () => {
+  const albums = [album(3, 1997), album(1, 1971), album(2, 1985)];
+  expect(closeGroups(albums)).toHaveLength(0);
 });
