@@ -1,0 +1,50 @@
+import { axisRange, decadeTicks, positionPct } from "../utils/timeline";
+
+export default function Timeline({ albums, onAlbumClick }) {
+  if (!albums || albums.length === 0) {
+    return (
+      <p className="py-8 text-center text-gray-500">Nenhum álbum cadastrado</p>
+    );
+  }
+
+  const years = albums.map((album) => album.release_year);
+  const { start, end } = axisRange(Math.min(...years), Math.max(...years));
+  const ticks = decadeTicks(start, end);
+
+  return (
+    <section
+      aria-label="Linha do tempo de álbuns"
+      className="overflow-x-auto pb-6"
+    >
+      <div className="relative h-44 min-w-[800px]">
+        {albums.map((album, index) => (
+          <button
+            key={album.id}
+            type="button"
+            data-testid={`album-${album.id}`}
+            onClick={() => onAlbumClick?.(album)}
+            style={{ left: `${positionPct(album.release_year, start, end)}%` }}
+            className={`absolute w-32 -translate-x-1/2 rounded-lg border border-gray-200 bg-white p-2 text-left text-xs shadow-sm hover:shadow-md ${
+              index % 2 === 0 ? "top-8" : "top-24"
+            }`}
+          >
+            <span className="block truncate font-semibold">{album.title}</span>
+            <span className="block truncate text-gray-500">{album.artist}</span>
+            <span className="block text-gray-400">{album.release_year}</span>
+          </button>
+        ))}
+        <div className="absolute bottom-0 left-0 right-0 border-t border-gray-300 pt-1">
+          {ticks.map((tick) => (
+            <span
+              key={tick}
+              style={{ left: `${positionPct(tick, start, end)}%` }}
+              className="absolute -translate-x-1/2 text-xs text-gray-400"
+            >
+              {tick}
+            </span>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
