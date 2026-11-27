@@ -1,5 +1,6 @@
 .PHONY: install test lint format run up up-build down clean ps logs api-logs db-upgrade db-current db-migration help \
-frontend-install frontend-dev frontend-lint frontend-format frontend-check frontend-test frontend-test-e2e frontend-build
+frontend-install frontend-dev frontend-lint frontend-format frontend-check frontend-test frontend-test-e2e frontend-build \
+e2e e2e-clean
 
 BACKEND_DIR := backend
 FRONTEND_DIR := frontend
@@ -8,6 +9,7 @@ PYTEST := $(POETRY) run pytest
 RUFF := $(POETRY) run ruff
 COMPOSE := docker compose
 NPM := npm --prefix $(FRONTEND_DIR)
+E2E_ENV := COMPOSE_PROJECT_NAME=timelinlp-e2e PORT_API=8001 POSTGRES_PORT=5433 FRONTEND_PORT=5174 VITE_API_URL=http://localhost:8001 CORS_ORIGINS=http://localhost:5174
 
 install:
 	$(POETRY) install
@@ -80,8 +82,17 @@ db-current:
 	$(COMPOSE) exec -T api alembic current
 
 db-migration:
-	DATABASE_URL=postgresql+psycopg://app:app@localhost:5432/app \
-	  $(POETRY) run alembic revision --autogenerate -m "$(msg)"
+	cd $(BACKEND_DIR) && DATABASE_URL=postgresql+psycopg://app:app@localhost:5432/app \
+	  poetry run alembic revision --autogenerate -m "$(msg)"
+
+e2e:
+	$(E2E_ENV) $(COMPOSE) up -d --build --wait
+	$(E2E_ENV) $(COMPOSE) exec -T api alembic upgrade head
+	$(NPM) --prefix $(FRONTEND_DIR) run test:e2e
+	$(E2E_ENV) $(COMPOSE) down
+
+e2e-clean:
+	$(E2E_ENV) $(COMPOSE) down -v
 
 help:
 	@echo "Comandos dispon�veis:"
