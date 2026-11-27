@@ -1,4 +1,5 @@
 import {
+  assignLanes,
   axisRange,
   closeGroups,
   decadeTicks,
@@ -21,18 +22,24 @@ export default function Timeline({
   const years = albums.map((album) => album.release_year);
   const { start, end } = axisRange(Math.min(...years), Math.max(...years));
   const ticks = decadeTicks(start, end, tickStep(start, end));
+  const lanes = assignLanes(albums, start, end);
 
-  // álbuns muito próximos em idade ganham um destaque visual de proximidade
+  // álbuns muito próximos em idade ganham uma argola laranja na linha
   const groups = closeGroups(albums);
   const closeIds = new Set(groups.flat().map((album) => album.id));
+
+  const cardClass = (album) =>
+    `absolute w-32 -translate-x-1/2 cursor-pointer rounded border-2 bg-cream p-2 text-left text-xs shadow-hard transition hover:-translate-y-1 hover:shadow-hard-lg ${
+      closeIds.has(album.id) ? "border-accent" : "border-ink"
+    }`;
 
   return (
     <section
       aria-label="Linha do tempo de álbuns"
-      className="overflow-x-auto pb-6"
+      className="overflow-x-auto pb-8"
     >
       <div className="min-w-[800px] px-10">
-        <div className="relative h-44">
+        <div className="relative h-80">
           {groups.map(([a, b]) => {
             const left = positionPct(a.release_year, start, end);
             return (
@@ -42,12 +49,12 @@ export default function Timeline({
                   left: `${left}%`,
                   width: `${positionPct(b.release_year, start, end) - left}%`,
                 }}
-                className="absolute bottom-0 h-1 bg-accent"
+                className="absolute top-[158px] h-1 bg-accent"
                 aria-hidden="true"
               />
             );
           })}
-          {albums.map((album, index) => (
+          {albums.map((album) => (
             /* biome-ignore lint/a11y/useSemanticElements: the card contains a nested "Editar" button, and <button> cannot contain <button> */
             <div
               key={album.id}
@@ -61,9 +68,9 @@ export default function Timeline({
               style={{
                 left: `${positionPct(album.release_year, start, end)}%`,
               }}
-              className={`absolute w-32 -translate-x-1/2 cursor-pointer rounded border-2 bg-cream p-2 text-left text-xs shadow-hard transition hover:-translate-y-1 hover:shadow-hard-lg ${
-                closeIds.has(album.id) ? "border-accent" : "border-ink"
-              } ${index % 2 === 0 ? "top-8" : "top-24"}`}
+              className={`${cardClass(album)} ${
+                lanes.get(album.id) === "below" ? "top-[196px]" : "top-[72px]"
+              }`}
             >
               <span className="block truncate font-display text-[13px] font-bold">
                 {album.title}
@@ -84,7 +91,7 @@ export default function Timeline({
               </button>
             </div>
           ))}
-          <div className="absolute bottom-0 left-0 right-0 border-t-2 border-ink pt-1">
+          <div className="absolute top-40 left-0 right-0 border-t-2 border-ink pt-1">
             {ticks.map((tick) => (
               <span
                 key={tick}
