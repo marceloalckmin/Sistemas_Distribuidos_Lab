@@ -20,9 +20,7 @@ export function positionPct(year, start, end) {
 }
 
 export function closeGroups(albums, threshold = 3) {
-  const sorted = [...albums].sort(
-    (a, b) => a.release_year - b.release_year,
-  );
+  const sorted = [...albums].sort((a, b) => a.release_year - b.release_year);
   const groups = [];
   for (let i = 0; i < sorted.length - 1; i++) {
     const a = sorted[i];
