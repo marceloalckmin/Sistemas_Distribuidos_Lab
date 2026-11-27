@@ -1,8 +1,9 @@
 from datetime import datetime
 
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.album import AlbumRead
+
 
 class PlaylistCreate(BaseModel):
     name: str = Field(min_length=1, max_length=200)

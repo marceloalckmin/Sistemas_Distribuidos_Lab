@@ -1,4 +1,3 @@
-from app.models.album import Album
 from app.models.playlist import Playlist
 from app.models.playlist_item import PlaylistItem
 from app.repositories.album import AlbumRepository

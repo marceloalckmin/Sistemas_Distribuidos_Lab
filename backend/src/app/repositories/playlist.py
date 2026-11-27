@@ -1,10 +1,11 @@
-from app.models.album import Album
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
+from app.models.album import Album
 from app.models.playlist import Playlist
 from app.models.playlist_item import PlaylistItem
 from app.schemas.playlist import PlaylistCreate
+
 
 class PlaylistRepository:
     def __init__(self, db: Session):

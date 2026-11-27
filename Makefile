@@ -95,7 +95,7 @@ e2e-clean:
 	$(E2E_ENV) $(COMPOSE) down -v
 
 help:
-	@echo "Comandos dispon�veis:"
+	@echo "Comandos disponíveis:"
 	@echo "  make install    - instala as dependências do backend (Poetry)"
 	@echo "  make test       - executa os testes automatizados do backend (Pytest)"
 	@echo "  make lint       - verifica o código do backend (Ruff)"
@@ -104,7 +104,7 @@ help:
 	@echo "  make up         - sobe os containeres (db e api) em segundo plano"
 	@echo "  make up-build   - reconstrói as imagens e sobe os containeres"
 	@echo "  make build      - apenas constrói as imagens Docker"
-	@echo "  make down       - para e remove os contineres"
+	@echo "  make down       - para e remove os contêineres"
 	@echo "  make clean      - para os containeres e apaga os dados do banco (down -v)"
 	@echo "  make ps         - mostra o status dos containeres"
 	@echo "  make logs       - mostra os logs de todos os containeres"
