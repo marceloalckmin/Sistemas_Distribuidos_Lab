@@ -1,7 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "../../src/App";
-import { addAlbum } from "../../src/services/playlists";
+import { removeAlbum } from "../../src/services/playlists";
 
 vi.mock("../../src/services/albums", () => ({
   listAlbums: vi.fn().mockResolvedValue([
@@ -41,27 +41,43 @@ vi.mock("../../src/services/playlists", () => ({
   reorderAlbums: vi.fn(),
 }));
 
-test("loads albums and playlists, shows the timeline and track list", async () => {
+test("loads albums and playlists, shows the sidebar and the timeline", async () => {
   render(<App />);
-  expect(await screen.findByText("Led Zeppelin IV")).toBeInTheDocument();
-  expect(screen.getByRole("combobox")).toBeInTheDocument();
-});
-
-test("clicking an album with a playlist selected adds it and shows the track", async () => {
-  render(<App />);
-  await screen.findByText("Favoritas");
-  await userEvent.selectOptions(screen.getByRole("combobox"), "1");
-  await userEvent.click(screen.getByTestId("album-1"));
-  expect(addAlbum).toHaveBeenCalledWith(1, { album_id: 1 });
-});
-
-test("surfaces the 409 message when the album is already in the playlist", async () => {
-  addAlbum.mockRejectedValueOnce(new Error("Este álbum já está na playlist"));
-  render(<App />);
-  await screen.findByText("Favoritas");
-  await userEvent.selectOptions(screen.getByRole("combobox"), "1");
-  await userEvent.click(screen.getByTestId("album-1"));
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Favoritas" }),
+  );
+  const timeline = screen.getByLabelText("Linha do tempo de álbuns");
   expect(
-    await screen.findByText("Este álbum já está na playlist"),
+    await within(timeline).findByText("Led Zeppelin IV"),
   ).toBeInTheDocument();
+  expect(screen.getByLabelText("Linha do tempo de álbuns")).toBeInTheDocument();
+});
+
+test("clicking a timeline card opens the album editor", async () => {
+  render(<App />);
+  await screen.findByText("Favoritas");
+  await userEvent.click(screen.getByRole("button", { name: "Favoritas" }));
+  await userEvent.click(screen.getByTestId("album-1"));
+  expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();
+});
+
+test("the albums drawer lists members with Remover and calls removeAlbum", async () => {
+  removeAlbum.mockResolvedValue(undefined);
+  render(<App />);
+  await screen.findByText("Favoritas");
+  await userEvent.click(screen.getByRole("button", { name: "Favoritas" }));
+  await userEvent.click(
+    screen.getByRole("button", { name: "Adicionar / remover álbuns" }),
+  );
+  const drawer = await screen.findByRole("dialog", {
+    name: "Álbuns da playlist",
+  });
+  expect(
+    await within(drawer).findByText("Led Zeppelin IV"),
+  ).toBeInTheDocument();
+  await userEvent.click(
+    within(drawer).getByRole("button", { name: "Remover" }),
+  );
+  expect(removeAlbum).toHaveBeenCalledWith(1, 1);
 });

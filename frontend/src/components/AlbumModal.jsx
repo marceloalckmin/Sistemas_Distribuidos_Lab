@@ -28,7 +28,7 @@ export default function AlbumModal({ album, onSave, onDelete, onClose }) {
       <div
         role="dialog"
         aria-modal="true"
-        className="w-80 rounded-lg bg-white p-4 shadow-lg"
+        className="w-80 rounded-lg border-2 border-ink bg-cream p-4 shadow-hard-lg"
       >
         <h2 className="mb-3 text-lg font-bold">
           {album ? "Editar álbum" : "Criar álbum"}
@@ -42,7 +42,7 @@ export default function AlbumModal({ album, onSave, onDelete, onClose }) {
               id="title"
               value={form.title}
               onChange={setField("title")}
-              className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
+              className="w-full rounded border-2 border-ink bg-cream px-2 py-1 text-sm"
             />
             {errors.title && (
               <p className="text-xs text-red-500">{errors.title}</p>
@@ -56,7 +56,7 @@ export default function AlbumModal({ album, onSave, onDelete, onClose }) {
               id="artist"
               value={form.artist}
               onChange={setField("artist")}
-              className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
+              className="w-full rounded border-2 border-ink bg-cream px-2 py-1 text-sm"
             />
             {errors.artist && (
               <p className="text-xs text-red-500">{errors.artist}</p>
@@ -73,7 +73,7 @@ export default function AlbumModal({ album, onSave, onDelete, onClose }) {
               max={2100}
               value={form.release_year}
               onChange={setField("release_year")}
-              className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
+              className="w-full rounded border-2 border-ink bg-cream px-2 py-1 text-sm"
             />
             {errors.release_year && (
               <p className="text-xs text-red-500">{errors.release_year}</p>
@@ -87,7 +87,7 @@ export default function AlbumModal({ album, onSave, onDelete, onClose }) {
               id="genre"
               value={form.genre}
               onChange={setField("genre")}
-              className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
+              className="w-full rounded border-2 border-ink bg-cream px-2 py-1 text-sm"
             />
             {errors.genre && (
               <p className="text-xs text-red-500">{errors.genre}</p>
@@ -99,7 +99,7 @@ export default function AlbumModal({ album, onSave, onDelete, onClose }) {
                 <button
                   type="button"
                   onClick={() => onDelete?.()}
-                  className="rounded px-3 py-1 text-sm text-red-500 hover:bg-red-50"
+                  className="rounded px-3 py-1 text-sm text-accent-dark hover:bg-accent/10"
                 >
                   Excluir
                 </button>
@@ -109,13 +109,13 @@ export default function AlbumModal({ album, onSave, onDelete, onClose }) {
               <button
                 type="button"
                 onClick={() => onClose?.()}
-                className="rounded px-3 py-1 text-sm hover:bg-gray-100"
+                className="rounded px-3 py-1 text-sm hover:bg-paper"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="rounded bg-indigo-600 px-3 py-1 text-sm font-medium text-white hover:bg-indigo-700"
+                className="rounded bg-accent px-3 py-1 text-sm font-medium text-paper hover:bg-accent-dark"
               >
                 Salvar
               </button>

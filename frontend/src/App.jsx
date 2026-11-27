@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import AlbumModal from "./components/AlbumModal";
-import AlbumPicker from "./components/AlbumPicker";
-import PlaylistBar from "./components/PlaylistBar";
+import AlbumsDrawer from "./components/AlbumsDrawer";
 import PlaylistModal from "./components/PlaylistModal";
+import PlaylistSidebar from "./components/PlaylistSidebar";
 import Timeline from "./components/Timeline";
 import TrackList from "./components/TrackList";
 
@@ -34,6 +34,8 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
+  const [showAlbumsDrawer, setShowAlbumsDrawer] = useState(false);
+  const [drawerKey, setDrawerKey] = useState(0);
 
   const refreshItems = async (id) => {
     const playlist = await getPlaylist(id);
@@ -128,12 +130,22 @@ export default function App() {
     }
   };
 
+  const handleRemoveAlbum = async (album) => {
+    try {
+      await removeAlbum(selectedId, album.id);
+      await refreshItems(selectedId);
+    } catch (e) {
+      setMessage(e.message);
+    }
+  };
+
   const handleSaveAlbum = async (data) => {
     try {
       if (modalAlbum) await updateAlbum(modalAlbum.id, data);
       else await createAlbum(data);
       setModalAlbum(undefined);
       setAlbums(await listAlbums());
+      setDrawerKey((k) => k + 1); // drawer re-lista com o álbum novo
     } catch (e) {
       setMessage(e.message);
     }
@@ -153,106 +165,144 @@ export default function App() {
   };
 
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-6">
-      <div className="mx-auto max-w-5xl">
-        <h1 className="text-2xl font-bold">TimelineLP</h1>
-        <p className="mb-6 text-sm text-gray-500">
-          Monte playlists a partir de álbuns ao longo da história da música
+    <div className="flex min-h-screen bg-paper">
+      {/* Barra lateral: título + playlists */}
+      <aside className="w-64 shrink-0 border-r-2 border-ink bg-cream p-4">
+        <h1 className="font-display text-2xl font-bold tracking-tight">
+          TimelineLP<span className="text-accent">.</span>
+        </h1>
+        <p className="mb-4 text-xs italic text-ink/60">
+          playlists como linhas do tempo
         </p>
+        <PlaylistSidebar
+          playlists={playlists}
+          selectedId={selectedId}
+          onSelect={handleSelect}
+          onOpenCreate={() => setShowPlaylistModal(true)}
+        />
+      </aside>
 
+      {/* Área principal: a linha do tempo é a protagonista */}
+      <div className="flex-1 p-6">
         {loading && (
           <p className="py-8 text-center text-gray-500">Carregando…</p>
         )}
         {error && <p className="py-2 text-sm text-red-500">{error}</p>}
 
-        {!loading && !error && (
+        {!loading && !error && selected && (
           <>
-            <section className="mb-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-              <PlaylistBar
-                playlists={playlists}
-                selectedId={selectedId}
-                onSelect={handleSelect}
-                onOpenCreate={() => setShowPlaylistModal(true)}
-                onRename={handleRename}
-                onDelete={handleDeletePlaylist}
-              />
-              {message && (
-                <p role="alert" className="mt-2 text-sm text-amber-600">
-                  {message}
-                </p>
-              )}
-            </section>
-
-            <div className="grid gap-4 md:grid-cols-2">
-              <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-                <div className="mb-2 flex items-center justify-between">
-                  <h2 className="text-lg font-semibold">Adicionar álbuns</h2>
-                  <button
-                    type="button"
-                    onClick={() => setModalAlbum(null)}
-                    className="rounded border border-gray-300 px-2 py-1 text-xs font-medium hover:bg-gray-100"
-                  >
-                    + Novo álbum
-                  </button>
-                </div>
-                <AlbumPicker
-                  excludeIds={items.map((item) => item.album.id)}
-                  onAdd={handleAddToPlaylist}
-                />
-              </section>
-
-              <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-                {selected ? (
-                  <div>
-                    <h2 className="text-lg font-semibold">{selected.name}</h2>
-                    {selected.description && (
-                      <p className="mb-1 text-sm text-gray-500">
-                        {selected.description}
-                      </p>
-                    )}
-                    <Timeline
-                      albums={items.map((item) => item.album)}
-                      onAlbumClick={handleAddToPlaylist}
-                      emptyText="Playlist vazia — adicione álbuns ao lado."
-                    />
-                    <details className="mt-2">
-                      <summary className="cursor-pointer text-sm text-gray-500">
-                        Lista e reordenação
-                      </summary>
-                      <TrackList
-                        items={items}
-                        onMoveUp={(i) => handleMove(i, -1)}
-                        onMoveDown={(i) => handleMove(i, 1)}
-                        onRemove={handleRemove}
-                      />
-                    </details>
-                  </div>
-                ) : (
-                  <p className="py-8 text-center text-sm text-gray-500">
-                    Selecione ou crie uma playlist para ver sua linha do tempo
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-2xl font-bold">
+                  {selected.name}
+                </h2>
+                {selected.description && (
+                  <p className="text-sm italic text-ink/60">
+                    {selected.description}
                   </p>
                 )}
-              </section>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAlbumsDrawer(true)}
+                  className="rounded bg-ink px-3 py-1.5 text-sm font-medium text-paper hover:bg-accent"
+                >
+                  Adicionar / remover álbuns
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRename}
+                  className="rounded border-2 border-ink px-3 py-1.5 text-sm hover:bg-paper"
+                >
+                  Renomear
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDeletePlaylist}
+                  className="rounded border-2 border-ink px-3 py-1.5 text-sm text-accent-dark hover:bg-accent/10"
+                >
+                  Excluir
+                </button>
+              </div>
             </div>
+
+            {message && (
+              <p
+                role="alert"
+                className="mb-2 rounded border-l-4 border-accent bg-accent/10 px-2 py-1 text-sm text-accent-dark"
+              >
+                {message}
+              </p>
+            )}
+
+            <section className="rounded-lg border-2 border-ink bg-cream p-4 shadow-hard">
+              <Timeline
+                albums={items.map((item) => item.album)}
+                onAlbumClick={(album) => setModalAlbum(album)}
+                emptyText="Playlist vazia — clique em “Adicionar / remover álbuns” para começar."
+              />
+              <details className="mt-2">
+                <summary className="cursor-pointer text-sm text-ink/60">
+                  Lista e reordenação
+                </summary>
+                <TrackList
+                  items={items}
+                  onMoveUp={(i) => handleMove(i, -1)}
+                  onMoveDown={(i) => handleMove(i, 1)}
+                  onRemove={handleRemove}
+                />
+              </details>
+            </section>
           </>
         )}
 
-        {modalAlbum !== undefined && (
-          <AlbumModal
-            album={modalAlbum}
-            onSave={handleSaveAlbum}
-            onDelete={handleDeleteAlbum}
-            onClose={() => setModalAlbum(undefined)}
-          />
-        )}
-
-        {showPlaylistModal && (
-          <PlaylistModal
-            onSave={handleCreatePlaylist}
-            onClose={() => setShowPlaylistModal(false)}
-          />
+        {!loading && !error && !selected && (
+          <div className="flex h-full flex-col items-center justify-center py-24 text-center">
+            <h2 className="font-display text-3xl font-bold">
+              Sua linha do tempo começa aqui
+            </h2>
+            <p className="mt-2 max-w-md text-sm italic text-ink/60">
+              Crie uma playlist ao lado e adicione álbuns — ela vira uma linha
+              do tempo da história da música.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowPlaylistModal(true)}
+              className="mt-4 rounded bg-ink px-4 py-1.5 text-sm font-medium text-paper hover:bg-accent"
+            >
+              + Nova playlist
+            </button>
+          </div>
         )}
       </div>
-    </main>
+
+      {modalAlbum !== undefined && (
+        <AlbumModal
+          album={modalAlbum}
+          onSave={handleSaveAlbum}
+          onDelete={handleDeleteAlbum}
+          onClose={() => setModalAlbum(undefined)}
+        />
+      )}
+
+      {showAlbumsDrawer && (
+        <AlbumsDrawer
+          key={drawerKey}
+          memberIds={items.map((item) => item.album.id)}
+          onAdd={handleAddToPlaylist}
+          onRemove={handleRemoveAlbum}
+          onCreateAlbum={() => setModalAlbum(null)}
+          onClose={() => setShowAlbumsDrawer(false)}
+        />
+      )}
+
+      {showPlaylistModal && (
+        <PlaylistModal
+          onSave={handleCreatePlaylist}
+          onClose={() => setShowPlaylistModal(false)}
+        />
+      )}
+    </div>
   );
 }

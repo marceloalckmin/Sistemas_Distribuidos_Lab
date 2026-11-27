@@ -21,7 +21,7 @@ export default function PlaylistModal({ onSave, onClose }) {
       <div
         role="dialog"
         aria-modal="true"
-        className="w-80 rounded-lg bg-white p-4 shadow-lg"
+        className="w-80 rounded-lg border-2 border-ink bg-cream p-4 shadow-hard-lg"
       >
         <h2 className="mb-3 text-lg font-bold">Nova playlist</h2>
         <form onSubmit={handleSave} className="flex flex-col gap-2">
@@ -33,7 +33,7 @@ export default function PlaylistModal({ onSave, onClose }) {
               id="playlist-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
+              className="w-full rounded border-2 border-ink bg-cream px-2 py-1 text-sm"
             />
             {error && <p className="text-xs text-red-500">{error}</p>}
           </div>
@@ -49,20 +49,20 @@ export default function PlaylistModal({ onSave, onClose }) {
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded border border-gray-300 px-2 py-1 text-sm"
+              className="w-full rounded border-2 border-ink bg-cream px-2 py-1 text-sm"
             />
           </div>
           <div className="mt-2 flex justify-end gap-2">
             <button
               type="button"
               onClick={() => onClose?.()}
-              className="rounded px-3 py-1 text-sm hover:bg-gray-100"
+              className="rounded px-3 py-1 text-sm hover:bg-paper"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="rounded bg-indigo-600 px-3 py-1 text-sm font-medium text-white hover:bg-indigo-700"
+              className="rounded bg-accent px-3 py-1 text-sm font-medium text-paper hover:bg-accent-dark"
             >
               Criar
             </button>
