@@ -18,20 +18,35 @@ export default function Timeline({ albums, onAlbumClick }) {
     >
       <div className="relative h-44 min-w-[800px]">
         {albums.map((album, index) => (
-          <button
+          /* biome-ignore lint/a11y/useSemanticElements: the card contains a nested "Editar" button, and <button> cannot contain <button> */
+          <div
             key={album.id}
-            type="button"
+            role="button"
+            tabIndex={0}
             data-testid={`album-${album.id}`}
             onClick={() => onAlbumClick?.(album)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") onAlbumClick?.(album);
+            }}
             style={{ left: `${positionPct(album.release_year, start, end)}%` }}
-            className={`absolute w-32 -translate-x-1/2 rounded-lg border border-gray-200 bg-white p-2 text-left text-xs shadow-sm hover:shadow-md ${
+            className={`absolute w-32 -translate-x-1/2 cursor-pointer rounded-lg border border-gray-200 bg-white p-2 text-left text-xs shadow-sm hover:shadow-md ${
               index % 2 === 0 ? "top-8" : "top-24"
             }`}
           >
             <span className="block truncate font-semibold">{album.title}</span>
             <span className="block truncate text-gray-500">{album.artist}</span>
             <span className="block text-gray-400">{album.release_year}</span>
-          </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onAlbumEdit?.(album);
+              }}
+              className="mt-1 text-[10px] text-indigo-600 hover:underline"
+            >
+              Editar
+            </button>
+          </div>
         ))}
         <div className="absolute bottom-0 left-0 right-0 border-t border-gray-300 pt-1">
           {ticks.map((tick) => (
