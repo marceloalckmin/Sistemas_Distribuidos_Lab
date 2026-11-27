@@ -1,6 +1,8 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-test("cria playlist, adiciona álbum da timeline e persiste após recarregar", async ({ page }) => {
+test("cria playlist, adiciona álbum da timeline e persiste após recarregar", async ({
+  page,
+}) => {
   const name = `E2E ${Date.now()}`;
 
   await page.goto("/");
@@ -16,4 +18,17 @@ test("cria playlist, adiciona álbum da timeline e persiste após recarregar", a
   // adiciona um �lbum clicando no card da timeline
   await page.getByTestId("album-1").click();
   await expect(page.getByRole("listitem")).toHaveCount(1);
+
+  // adiciona o álbum pelo acervo
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: "Led Zeppelin IV" })
+    .getByRole("button", { name: "Adicionar" })
+    .click();
+  await expect(page.getByTestId("album-1")).toHaveCount(1);
+
+  // recarrega: a playlist e seu conteúdo persistem
+  await page.reload();
+  await page.getByLabel("Selecionar playlist").selectOption({ label: name });
+  await expect(page.getByTestId("album-1")).toHaveCount(1);
 });

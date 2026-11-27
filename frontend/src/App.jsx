@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import AlbumModal from "./components/AlbumModal";
+import AlbumPicker from "./components/AlbumPicker";
 import PlaylistBar from "./components/PlaylistBar";
 import PlaylistModal from "./components/PlaylistModal";
 import Timeline from "./components/Timeline";
 import TrackList from "./components/TrackList";
+
 import {
   createAlbum,
   deleteAlbum,
@@ -22,7 +24,7 @@ import {
 } from "./services/playlists";
 
 export default function App() {
-  const [albums, setAlbums] = useState([]);
+  const [_albums, setAlbums] = useState([]);
   const [playlists, setPlaylists] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
   const [items, setItems] = useState([]);
@@ -181,29 +183,57 @@ export default function App() {
               )}
             </section>
 
-            <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-              <Timeline
-                albums={albums}
-                onAlbumClick={handleAddToPlaylist}
-                onAlbumEdit={(a) => setModalAlbum(a)}
-              />
-              {selected && (
-                <div className="mt-4">
-                  <h2 className="text-lg font-semibold">{selected.name}</h2>
-                  {selected.description && (
-                    <p className="mb-2 text-sm text-gray-500">
-                      {selected.description}
-                    </p>
-                  )}
-                  <TrackList
-                    items={items}
-                    onMoveUp={(i) => handleMove(i, -1)}
-                    onMoveDown={(i) => handleMove(i, 1)}
-                    onRemove={handleRemove}
-                  />
+            <div className="grid gap-4 md:grid-cols-2">
+              <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+                <div className="mb-2 flex items-center justify-between">
+                  <h2 className="text-lg font-semibold">Adicionar álbuns</h2>
+                  <button
+                    type="button"
+                    onClick={() => setModalAlbum(null)}
+                    className="rounded border border-gray-300 px-2 py-1 text-xs font-medium hover:bg-gray-100"
+                  >
+                    + Novo álbum
+                  </button>
                 </div>
-              )}
-            </section>
+                <AlbumPicker
+                  excludeIds={items.map((item) => item.album.id)}
+                  onAdd={handleAddToPlaylist}
+                />
+              </section>
+
+              <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+                {selected ? (
+                  <div>
+                    <h2 className="text-lg font-semibold">{selected.name}</h2>
+                    {selected.description && (
+                      <p className="mb-1 text-sm text-gray-500">
+                        {selected.description}
+                      </p>
+                    )}
+                    <Timeline
+                      albums={items.map((item) => item.album)}
+                      onAlbumClick={handleAddToPlaylist}
+                      emptyText="Playlist vazia — adicione álbuns ao lado."
+                    />
+                    <details className="mt-2">
+                      <summary className="cursor-pointer text-sm text-gray-500">
+                        Lista e reordenação
+                      </summary>
+                      <TrackList
+                        items={items}
+                        onMoveUp={(i) => handleMove(i, -1)}
+                        onMoveDown={(i) => handleMove(i, 1)}
+                        onRemove={handleRemove}
+                      />
+                    </details>
+                  </div>
+                ) : (
+                  <p className="py-8 text-center text-sm text-gray-500">
+                    Selecione ou crie uma playlist para ver sua linha do tempo
+                  </p>
+                )}
+              </section>
+            </div>
           </>
         )}
 

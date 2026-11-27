@@ -1,10 +1,13 @@
 import { axisRange, decadeTicks, positionPct } from "../utils/timeline";
 
-export default function Timeline({ albums, onAlbumClick }) {
+export default function Timeline({
+  albums,
+  onAlbumClick,
+  onAlbumEdit,
+  emptyText = "Nenhum álbum cadastrado",
+}) {
   if (!albums || albums.length === 0) {
-    return (
-      <p className="py-8 text-center text-gray-500">Nenhum álbum cadastrado</p>
-    );
+    return <p className="py-8 text-center text-gray-500">{emptyText}</p>;
   }
 
   const years = albums.map((album) => album.release_year);

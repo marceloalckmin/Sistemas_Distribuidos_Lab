@@ -46,3 +46,8 @@ test("clicking an album calls onAlbumClick with it", async () => {
 
   expect(onAlbumClick).toHaveBeenCalledWith(ALBUMS[1]);
 });
+
+test("shows a custom empty text when provided", () => {
+  render(<Timeline albums={[]} emptyText="Playlist vazia" />);
+  expect(screen.getByText("Playlist vazia")).toBeInTheDocument();
+});
