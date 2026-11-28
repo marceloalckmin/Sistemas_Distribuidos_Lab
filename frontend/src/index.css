@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+/* Paleta "liner notes": papel, tinta e laranja queimado */
+@theme {
+  --color-paper: #f5f0e6;
+  --color-cream: #fffdf8;
+  --color-ink: #1c1917;
+  --color-accent: #c2410c;
+  --color-accent-dark: #9a3412;
+
+  /* cinzas quentes — substituem a paleta fria do Tailwind em todo o app */
+  --color-gray-50: #faf7f0;
+  --color-gray-100: #ece5d8;
+  --color-gray-200: #d9d0bc;
+  --color-gray-300: #beb29a;
+  --color-gray-400: #97896f;
+  --color-gray-500: #75694f;
+
+  --font-display: Georgia, "Times New Roman", serif;
+  --shadow-hard: 4px 4px 0 0 #1c1917;
+  --shadow-hard-lg: 6px 6px 0 0 #1c1917;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
